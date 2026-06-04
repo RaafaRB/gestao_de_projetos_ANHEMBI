@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes do Projeto</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: cabecalho}"></header>
+
+<div class="container">
+    <div style="margin-bottom: 15px;">
+        <a th:href="@{/projetos}" class="btn btn-primary">&larr; Voltar para Projetos</a>
+    </div>
+
+    <h2 th:text="'Projeto: ' + ${projeto.nome}">Nome do Projeto</h2>
+
+    <div class="card" style="background-color: #f2f2f2;">
+        <p><strong>Descrição:</strong> <span th:text="${projeto.descricao}">Descrição detalhada do projeto.</span></p>
+        <p><strong>Gerente Responsável:</strong> <span th:text="${projeto.gerenteResponsavel.nomeCompleto} + ' (' + ${projeto.gerenteResponsavel.cargo} + ')'">Gerente</span></p>
+        <p><strong>Status do Projeto:</strong> <span th:text="${projeto.status.descricao}" style="font-weight: bold; color: #3b5998;">Em andamento</span></p>
+        <p><strong>Período:</strong> <span th:text="${projeto.dataInicio}">01/01/2026</span> até <span th:text="${projeto.dataTerminoPrevista}">01/04/2026</span></p>
+    </div>
+
+    <h3>Equipes Alocadas no Projeto</h3>
+    <div class="card">
+        <ul>
+            <li th:each="equipe : ${projeto.equipes}" style="margin-bottom: 10px;">
+                <strong th:text="${equipe.nome}">Nome da Equipe</strong> - <span th:text="${equipe.descricao}">Descrição</span>
+
+                <form th:action="@{/projetos/{id}/desalocar-equipe(id=${projeto.id})}" method="post" style="display:inline; margin-left: 15px;">
+                    <input type="hidden" name="equipeId" th:value="${equipe.id}">
+                    <button type="submit" class="btn btn-danger" style="padding: 2px 8px; font-size: 11px;">Desalocar</button>
+                </form>
+            </li>
+            <li th:if="${#lists.isEmpty(projeto.equipes)}">Nenhuma equipe alocada a este projeto.</li>
+        </ul>
+
+        <form th:action="@{/projetos/{id}/alocar-equipe(id=${projeto.id})}" method="post" style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
+            <label for="alocEquipeId" style="font-weight: bold;">Alocar Nova Equipe:</label>
+            <select id="alocEquipeId" name="equipeId" class="form-control" style="width: auto; display: inline-block; padding: 4px; margin: 0 5px;" required>
+                <option value="">Selecione uma equipe...</option>
+                <option th:each="e : ${equipesDisponiveis}" th:value="${e.id}" th:text="${e.nome}">Equipe</option>
+            </select>
+            <button type="submit" class="btn btn-success" style="padding: 4px 10px;">Alocar</button>
+        </form>
+    </div>
+
+    <h3>Tarefas do Projeto</h3>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Descrição</th>
+                    <th>Responsável</th>
+                    <th>Data Limite</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="t : ${tarefas}">
+                    <td th:text="${t.nome}" style="font-weight: bold;">Nome da tarefa</td>
+                    <td th:text="${t.descricao}">Descrição da tarefa</td>
+                    <td th:text="${t.responsavel != null ? t.responsavel.nomeCompleto : 'Não atribuído'}">Responsável</td>
+                    <td th:text="${t.dataLimite}">10/01/2026</td>
+                    <td>
+
+                        <form th:action="@{/tarefas/{tid}/alterar-status(tid=${t.id})}" method="post" style="display:inline-block;">
+                            <input type="hidden" name="projetoId" th:value="${projeto.id}">
+                            <select name="status" class="form-control" style="padding: 2px; font-size: 12px; width: auto;" onchange="this.form.submit()">
+                                <option th:each="st : ${statusTarefaOpcoes}" th:value="${st}" th:text="${st.descricao}" th:selected="${t.status == st}">Status</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        <a th:href="@{/tarefas/deletar/{tid}(tid=${t.id}, projetoId=${projeto.id})}" class="btn btn-danger" style="padding: 2px 8px; font-size: 11px;" onclick="return confirm('Deseja deletar esta tarefa?')">Excluir</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(tarefas)}">
+                    <td colspan="6" style="text-align: center;">Nenhuma tarefa vinculada a este projeto.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4 style="border-top: 1px dashed #ccc; padding-top: 15px; margin-top: 20px;">Criar Nova Tarefa</h4>
+        <form th:action="@{/tarefas/salvar}" th:object="${novaTarefa}" method="post" style="max-width: 500px;">
+            <input type="hidden" name="projeto.id" th:value="${projeto.id}">
+            <input type="hidden" th:field="*{dataCriacao}">
+
+            <div class="form-group">
+                <label for="tNome">Nome da Tarefa:</label>
+                <input type="text" id="tNome" th:field="*{nome}" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="tDesc">Descrição:</label>
+                <textarea id="tDesc" th:field="*{descricao}" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="tLimite">Data Limite:</label>
+                <input type="date" id="tLimite" th:field="*{dataLimite}" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="tStatus">Status Inicial:</label>
+                <select id="tStatus" th:field="*{status}" class="form-control" required>
+                    <option th:each="st : ${statusTarefaOpcoes}" th:value="${st}" th:text="${st.descricao}">Status</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="tResponsavel">Atribuir a:</label>
+                <select id="tResponsavel" th:field="*{responsavel}" class="form-control">
+                    <option value="">Sem responsável</option>
+                    <option th:each="u : ${colaboradores}" th:value="${u.id}" th:text="${u.nomeCompleto} + ' (' + ${u.cargo} + ')'">Membro</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success" style="margin-top: 10px;">Salvar Tarefa</button>
+        </form>
+    </div>
+
+    <h3>Relatórios de Acompanhamento</h3>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data Geração</th>
+                    <th>Resumo do Progresso</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${relatorios}">
+                    <td th:text="${r.dataGeracao}">01/01/2026</td>
+                    <td th:text="${r.resumoProgresso}">Descrição resumida do que foi feito.</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(relatorios)}">
+                    <td colspan="2" style="text-align: center;">Nenhum relatório de progresso gerado ainda.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4 style="border-top: 1px dashed #ccc; padding-top: 15px; margin-top: 20px;">Gerar Relatório de Progresso Atual</h4>
+        <form th:action="@{/projetos/{pid}/relatorios/gerar(pid=${projeto.id})}" method="post" style="max-width: 500px;">
+            <div class="form-group">
+                <label for="resumoProgresso">Resumo do Status Atual:</label>
+                <textarea id="resumoProgresso" name="resumoProgresso" class="form-control" rows="3" placeholder="Descreva brevemente o status atual das entregas..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Gerar e Salvar Relatório</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

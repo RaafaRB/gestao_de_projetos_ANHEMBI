@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Criar Projeto</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: cabecalho}"></header>
+
+<div class="container">
+    <h2>Criar Novo Projeto</h2>
+
+    <div th:if="${error}" class="alert-danger" th:text="${error}">
+        Mensagem de erro
+    </div>
+
+    <form th:action="@{/projetos/salvar}" th:object="${projeto}" method="post" style="max-width: 500px;">
+        <div class="form-group">
+            <label for="nome">Nome do Projeto:</label>
+            <input type="text" id="nome" th:field="*{nome}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="descricao">Descrição:</label>
+            <textarea id="descricao" th:field="*{descricao}" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="dataInicio">Data de Início:</label>
+            <input type="date" id="dataInicio" th:field="*{dataInicio}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="dataTerminoPrevista">Data de Término Prevista:</label>
+            <input type="date" id="dataTerminoPrevista" th:field="*{dataTerminoPrevista}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="status">Status:</label>
+            <select id="status" th:field="*{status}" class="form-control" required>
+                <option th:each="s : ${statusOpcoes}" th:value="${s}" th:text="${s.descricao}">Status</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="gerenteResponsavel">Gerente Responsável:</label>
+            <select id="gerenteResponsavel" th:field="*{gerenteResponsavel}" class="form-control" required>
+                <option value="">Selecione um gerente...</option>
+
+                <optgroup label="Gerentes">
+                    <option th:each="g : ${gerentes}" th:value="${g.id}" th:text="${g.nomeCompleto}">Nome</option>
+                </optgroup>
+
+                <optgroup label="Administradores">
+                    <option th:each="a : ${administradores}" th:value="${a.id}" th:text="${a.nomeCompleto}">Nome</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" class="btn btn-primary">Salvar Projeto</button>
+            <a th:href="@{/projetos}" class="btn btn-danger">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

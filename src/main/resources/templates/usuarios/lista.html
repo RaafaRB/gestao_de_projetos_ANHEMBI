@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Usuários</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: cabecalho}"></header>
+
+<div class="container">
+    <h2>Cadastro de Usuários</h2>
+
+    <div style="margin-bottom: 15px;">
+        <a th:href="@{/usuarios/novo}" class="btn btn-primary">Cadastrar Novo Usuário</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome Completo</th>
+                <th>CPF</th>
+                <th>E-mail</th>
+                <th>Cargo</th>
+                <th>Perfil</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="usuario : ${usuarios}">
+                <td th:text="${usuario.id}">1</td>
+                <td th:text="${usuario.nomeCompleto}">Nome</td>
+                <td th:text="${usuario.cpf}">CPF</td>
+                <td th:text="${usuario.email}">email@email.com</td>
+                <td th:text="${usuario.cargo}">Cargo</td>
+                <td th:text="${usuario.perfil.descricao}">Perfil</td>
+                <td>
+                    <a th:href="@{/usuarios/editar/{id}(id=${usuario.id})}" class="btn btn-success" style="padding: 2px 8px; font-size: 12px;">Editar</a>
+                    <a th:href="@{/usuarios/deletar/{id}(id=${usuario.id})}" class="btn btn-danger" style="padding: 2px 8px; font-size: 12px;" onclick="return confirm('Deseja realmente deletar este usuário?')">Deletar</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(usuarios)}">
+                <td colspan="7" style="text-align: center;">Nenhum usuário cadastrado.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

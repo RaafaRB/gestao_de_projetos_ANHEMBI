@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Projetos</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: cabecalho}"></header>
+
+<div class="container">
+    <h2>Projetos Cadastrados</h2>
+
+    <div style="margin-bottom: 15px;">
+        <a th:href="@{/projetos/novo}" class="btn btn-primary">Criar Novo Projeto</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome do Projeto</th>
+                <th>Status</th>
+                <th>Início</th>
+                <th>Término Previsto</th>
+                <th>Gerente Responsável</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="projeto : ${projetos}">
+                <td th:text="${projeto.id}">1</td>
+                <td>
+                    <a th:href="@{/projetos/{id}(id=${projeto.id})}" th:text="${projeto.nome}" style="font-weight: bold; color: #337ab7; text-decoration: none;">Nome do Projeto</a>
+                </td>
+                <td th:text="${projeto.status.descricao}">Status</td>
+                <td th:text="${projeto.dataInicio}">01/01/2026</td>
+                <td th:text="${projeto.dataTerminoPrevista}">01/04/2026</td>
+                <td th:text="${projeto.gerenteResponsavel.nomeCompleto}">Gerente</td>
+                <td>
+                    <a th:href="@{/projetos/{id}(id=${projeto.id})}" class="btn btn-success" style="padding: 2px 8px; font-size: 12px;">Visualizar Detalhes</a>
+                    <a th:href="@{/projetos/deletar/{id}(id=${projeto.id})}" class="btn btn-danger" style="padding: 2px 8px; font-size: 12px;" onclick="return confirm('Deseja realmente deletar este projeto?')">Deletar</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(projetos)}">
+                <td colspan="7" style="text-align: center;">Nenhum projeto cadastrado.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

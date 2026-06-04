@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Equipes</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: cabecalho}"></header>
+
+<div class="container">
+    <h2>Equipes de Trabalho</h2>
+
+    <div style="margin-bottom: 20px;">
+        <a th:href="@{/equipes/nova}" class="btn btn-primary">Criar Nova Equipe</a>
+    </div>
+
+    <div th:each="equipe : ${equipes}" class="card">
+        <h3 th:text="${equipe.nome}" style="margin-top:0; color:#3b5998;">Nome da Equipe</h3>
+        <p><strong>Descrição:</strong> <span th:text="${equipe.descricao}">Descrição da equipe</span></p>
+
+        <h4>Membros da Equipe</h4>
+        <ul>
+            <li th:each="membro : ${equipe.membros}" style="margin-bottom: 5px;">
+                <span th:text="${membro.nomeCompleto} + ' (' + ${membro.cargo} + ')'">Membro</span>
+                <form th:action="@{/equipes/{id}/remover-membro(id=${equipe.id})}" method="post" style="display:inline; margin-left: 10px;">
+                    <input type="hidden" name="usuarioId" th:value="${membro.id}">
+                    <button type="submit" class="btn btn-danger" style="padding: 1px 5px; font-size: 11px;">Remover</button>
+                </form>
+            </li>
+            <li th:if="${#lists.isEmpty(equipe.membros)}">Nenhum membro vinculado a esta equipe.</li>
+        </ul>
+
+        <form th:action="@{/equipes/{id}/adicionar-membro(id=${equipe.id})}" method="post" style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
+            <label for="usuarioId" style="font-weight: bold; font-size: 13px;">Adicionar Novo Membro:</label>
+            <select name="usuarioId" class="form-control" style="width: auto; display: inline-block; padding: 4px; font-size: 13px; margin: 0 5px;" required>
+                <option value="">Selecione um usuário...</option>
+                <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nomeCompleto} + ' [' + ${u.perfil.descricao} + ']'">Usuário</option>
+            </select>
+            <button type="submit" class="btn btn-success" style="padding: 4px 10px; font-size: 13px;">Adicionar</button>
+        </form>
+
+        <div style="margin-top: 15px; text-align: right;">
+            <a th:href="@{/equipes/deletar/{id}(id=${equipe.id})}" class="btn btn-danger" style="padding: 4px 10px;" onclick="return confirm('Deseja realmente excluir esta equipe?')">Excluir Equipe</a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(equipes)}" style="text-align: center; padding: 20px; border: 1px dashed #ccc; background:#fff;">
+        Nenhuma equipe criada até o momento.
+    </div>
+</div>
+
+</body>
+</html>
